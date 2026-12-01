@@ -1,0 +1,19 @@
+[project]
+name = "pw-client"
+version = "3.0.0"
+description = "Download Notes, DPPs and Quizes from pw.live"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "viraj-sh", email = "virajs45@proton.me" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12.0"]
+build-backend = "uv_build"
