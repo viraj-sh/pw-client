@@ -1,3 +1,5 @@
+from typing import List, Optional
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -18,3 +20,40 @@ class Batches(BaseModel):
     start_date: str | None = Field(default=None)
     end_date: str | None = Field(default=None)
     expiry_date: str | None = Field(default=None)
+
+
+class Fee(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    amount: Optional[float] = None
+    discount: Optional[float] = None
+    total: Optional[float] = None
+
+
+class TeacherBrief(BaseModel):
+    model_config = ConfigDict(frozen=True, populate_by_name=True)
+    id: str
+    firstName: str
+    lastName: Optional[str] = None
+    email: Optional[str] = None
+
+
+class Subject(BaseModel):
+    model_config = ConfigDict(frozen=True, populate_by_name=True)
+    id: str
+    subject: Optional[str] = None
+    subject_id: str
+    slug: Optional[str] = None
+    teachers: List[TeacherBrief] = Field(default_factory=list)
+    tag_count: Optional[int] = Field(None)
+    batch_id: Optional[str] = Field(None)
+    order: Optional[int] = Field(None)
+    lecture_count: Optional[int] = Field(None)
+
+
+class BatchDetail(BaseModel):
+    model_config = ConfigDict(frozen=True, populate_by_name=True)
+    is_security_enabled: Optional[bool] = Field(None)
+    exam_year: Optional[str] = Field(None)
+    expiry_days: Optional[int] = Field(None)
+    fee: Optional[Fee] = None
+    subjects: List[Subject] = Field(default_factory=list)
