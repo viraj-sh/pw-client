@@ -84,3 +84,8 @@ def parse_exchange_token(response: httpx.Response) -> Token:
         raise InvalidResponse(
             f"exchange_token: unexpected status {response.status_code}"
         )
+
+
+def parse_logout(response: httpx.Response) -> bool:
+    data = read_json(response)
+    return response.status_code == 200 and data.get("success") is True

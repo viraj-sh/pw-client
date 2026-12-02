@@ -24,3 +24,7 @@ class AuthService:
     async def exchange_token(self, *, token: str) -> Token:
         response = await endpoints.exchange_token(self._http, token=token)
         return parsers.parse_exchange_token(response)
+
+    async def logout(self, *, token: str) -> bool:
+        response = await endpoints.logout(self._http, token=token)
+        return parsers.parse_logout(response)

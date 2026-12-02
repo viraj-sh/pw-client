@@ -3,6 +3,7 @@ from pydantic import Field
 
 from pw_client.core.auth.constants import (
     EXCHANGE_TOKEN_PATH,
+    LOGOUT_PATH,
     REFRESH_TOKEN_PATH,
     TOKEN_PATH,
     VERIFY_TOKEN_PATH,
@@ -51,3 +52,7 @@ async def exchange_token(http: HTTPClient, *, token: str) -> httpx.Response:
     return await http.request(
         "GET", EXCHANGE_TOKEN_PATH, headers=build_headers(token=token)
     )
+
+
+async def logout(http: HTTPClient, *, token: str) -> httpx.Response:
+    return await http.request("POST", LOGOUT_PATH, headers=build_headers(token=token))
