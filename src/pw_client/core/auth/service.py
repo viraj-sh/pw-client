@@ -16,5 +16,11 @@ class AuthService:
         return parsers.parse_verify_token(response)
 
     async def refresh_token(self, *, refresh_token: str) -> RefreshToken:
-        response = await endpoints.refresh_token(self._http, refresh_token=refresh_token)
+        response = await endpoints.refresh_token(
+            self._http, refresh_token=refresh_token
+        )
         return parsers.parse_refresh_token(response)
+
+    async def exchange_token(self, *, token: str) -> Token:
+        response = await endpoints.exchange_token(self._http, token=token)
+        return parsers.parse_exchange_token(response)

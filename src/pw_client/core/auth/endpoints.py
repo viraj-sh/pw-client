@@ -2,6 +2,7 @@ import httpx
 from pydantic import Field
 
 from pw_client.core.auth.constants import (
+    EXCHANGE_TOKEN_PATH,
     REFRESH_TOKEN_PATH,
     TOKEN_PATH,
     VERIFY_TOKEN_PATH,
@@ -43,4 +44,10 @@ async def refresh_token(http: HTTPClient, *, refresh_token: str) -> httpx.Respon
         REFRESH_TOKEN_PATH,
         json={**TOKEN_PAYLOAD_BASE, "refresh_token": refresh_token},
         headers=build_headers(),
+    )
+
+
+async def exchange_token(http: HTTPClient, *, token: str) -> httpx.Response:
+    return await http.request(
+        "GET", EXCHANGE_TOKEN_PATH, headers=build_headers(token=token)
     )
