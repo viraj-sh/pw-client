@@ -57,3 +57,15 @@ class BatchDetail(BaseModel):
     expiry_days: Optional[int] = Field(None)
     fee: Optional[Fee] = None
     subjects: List[Subject] = Field(default_factory=list)
+
+
+class SubDetail(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    id: str
+    name: Optional[str] = Field(None)
+    slug: Optional[str] = Field(None)
+    order: Optional[int] = Field(None)
+    notes: Optional[int] = Field(None)
+    exercises: Optional[int] = Field(None)
+    videos: Optional[int] = Field(None)
+    lecture_videos: Optional[int] = Field(None)

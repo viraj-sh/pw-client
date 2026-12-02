@@ -1,6 +1,13 @@
 import httpx
 
-from pw_client.core.batch.schema import BatchDetail, Batches, Fee, Subject, TeacherBrief
+from pw_client.core.batch.schema import (
+    BatchDetail,
+    Batches,
+    Fee,
+    SubDetail,
+    Subject,
+    TeacherBrief,
+)
 from pw_client.core.clients.http import read_json
 from pw_client.core.errors import InvalidResponse
 
@@ -8,6 +15,7 @@ from pw_client.core.errors import InvalidResponse
 def parse_batches(response: httpx.Response) -> list[Batches]:
     data = read_json(response)
     if response.status_code == 200:
+        data = data.get("data")
         return [
             Batches(
                 id=batch.get("_id"),
@@ -26,17 +34,17 @@ def parse_batches(response: httpx.Response) -> list[Batches]:
                 end_date=batch.get("endDate"),
                 expiry_date=batch.get("expiryDate"),
             )
-            for batch in data.get("data")
+            for batch in data
         ]
     else:
         raise InvalidResponse(
-            f"batches: unexpected status {response.json().get('error').get('message')}"
+            f"batches: unexpected status {data.get('error').get('message')}"
         )
 
 
 def parse_batch_details(response: httpx.Response) -> BatchDetail:
     data = read_json(response)
-    if response.status_code == 200 and data.get("data"):
+    if response.status_code == 200:
         data = data.get("data")
         subjects_list = []
         for sub in data.get("subjects", []):
@@ -84,4 +92,27 @@ def parse_batch_details(response: httpx.Response) -> BatchDetail:
     else:
         raise InvalidResponse(
             f"batch_details: unexpected status {response.json().get('error').get('message')}"
+        )
+
+
+def parse_sub_details(response: httpx.Response) -> list[SubDetail]:
+    data = read_json(response)
+    if response.status_code == 200:
+        data = data.get("data")
+        return [
+            SubDetail(
+                id=topic.get("_id"),
+                name=topic.get("name"),
+                slug=topic.get("slug"),
+                order=topic.get("displayOrder"),
+                notes=topic.get("notes"),
+                exercises=topic.get("exercises"),
+                videos=topic.get("videos"),
+                lecture_videos=topic.get("lectureVideos"),
+            )
+            for topic in data
+        ]
+    else:
+        raise InvalidResponse(
+            f"sub_details: unexpected status {data.get('error').get('message')}"
         )
