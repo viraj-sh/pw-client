@@ -1,5 +1,5 @@
 from pw_client.core.auth import endpoints, parsers
-from pw_client.core.auth.schema import Token
+from pw_client.core.auth.schema import RefreshToken, Token
 from pw_client.core.clients.http import HTTPClient
 
 
@@ -13,5 +13,8 @@ class AuthService:
 
     async def verify_token(self, *, token: str) -> bool:
         response = await endpoints.verify_token(self._http, token=token)
-        print(response.json())
         return parsers.parse_verify_token(response)
+
+    async def refresh_token(self, *, refresh_token: str) -> RefreshToken:
+        response = await endpoints.refresh_token(self._http, refresh_token=refresh_token)
+        return parsers.parse_refresh_token(response)

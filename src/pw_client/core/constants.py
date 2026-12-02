@@ -37,6 +37,18 @@ STATIC_HEADERS: dict[str, str] = {
     "sec-fetch-site": "same-site",
 }
 
+BASE_PAYLOAD: dict[str, str] = {
+    "organizationId": ORGID,
+}
+
+TOKEN_PAYLOAD_BASE: dict = {
+    **BASE_PAYLOAD,
+    "client_id": "system-admin",
+    "client_secret": CLIENT_SECRET,
+    "grant_type": "password",
+    "latitude": 0,
+    "longitude": 0,
+}
 
 def build_headers(*, token: str | None = None, static: bool = False) -> dict:
     if static:
