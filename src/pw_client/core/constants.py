@@ -43,5 +43,5 @@ def build_headers(*, token: str | None = None, static: bool = False) -> dict:
         return STATIC_HEADERS
     headers = {**API_HEADERS}
     if token is not None:
-        headers["authorization"] = f"Bearer {token}"
+        headers["Authorization"] = f"Bearer {token}"
     return headers

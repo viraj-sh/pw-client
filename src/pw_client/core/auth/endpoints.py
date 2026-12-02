@@ -1,9 +1,9 @@
 import httpx
 from pydantic import Field
 
-from pw_client.core.auth.constants import TOKEN_PATH
+from pw_client.core.auth.constants import TOKEN_PATH, VERIFY_TOKEN_PATH
 from pw_client.core.clients.http import HTTPClient
-from pw_client.core.constants import CLIENT_SECRET, ORGID, build_headers
+from pw_client.core.constants import ORGID, build_headers
 
 
 async def token(
@@ -24,4 +24,10 @@ async def token(
         },
         headers=build_headers(),
         idempotent=False,
+    )
+
+
+async def verify_token(http: HTTPClient, *, token: str) -> httpx.Response:
+    return await http.request(
+        "POST", VERIFY_TOKEN_PATH, headers=build_headers(token=token)
     )

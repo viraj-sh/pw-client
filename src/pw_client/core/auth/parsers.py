@@ -8,8 +8,10 @@ from pw_client.core.errors import InvalidResponse, PreconditionFailed
 def parse_token(response: httpx.Response) -> Token:
     data = read_json(response)
     if response.status_code == 412:
-        raise PreconditionFailed(f"Token: unexpected status {data.get('error').get('message') or {}}")
-    elif response.status_code == 200 and data.get("success"):
+        raise PreconditionFailed(
+            f"Token: unexpected status {data.get('error').get('message') or {}}"
+        )
+    elif response.status_code == 200 and data.get("success") is True:
         return Token(
             access_token=data.get("data").get("access_token"),
             refresh_token=data.get("data").get("refresh_token"),
@@ -21,4 +23,11 @@ def parse_token(response: httpx.Response) -> Token:
             ),
         )
     else:
-        raise InvalidResponse(f"Token: unexpected status {response.status_code}")
+        raise InvalidResponse(f"token: unexpected status {response.status_code}")
+
+
+def parse_verify_token(response: httpx.Response) -> bool:
+    if response.status_code not in (200, 401):
+        raise InvalidResponse(f"verify_token: unexpected status {response.status_code}")
+    data = read_json(response)
+    return response.status_code == 200 and data.get("success") is True

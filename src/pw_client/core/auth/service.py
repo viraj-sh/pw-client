@@ -10,3 +10,8 @@ class AuthService:
     async def token(self, *, mobile_no: str, otp: str) -> Token:
         response = await endpoints.token(self._http, mobile_no=mobile_no, otp=otp)
         return parsers.parse_token(response)
+
+    async def verify_token(self, *, token: str) -> bool:
+        response = await endpoints.verify_token(self._http, token=token)
+        print(response.json())
+        return parsers.parse_verify_token(response)
