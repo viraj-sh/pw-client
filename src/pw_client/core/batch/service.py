@@ -1,0 +1,12 @@
+from pw_client.core.batch import endpoints, parsers
+from pw_client.core.batch.schema import Batches
+from pw_client.core.clients.http import HTTPClient
+
+
+class BatchService:
+    def __init__(self, http: HTTPClient) -> None:
+        self._http = http
+
+    async def batches(self, *, token: str) -> list[Batches]:
+        response = await endpoints.batches(self._http, token=token)
+        return parsers.parse_batches(response)

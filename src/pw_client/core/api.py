@@ -1,8 +1,12 @@
-from pw_client.core.config import Settings
 from contextlib import AsyncExitStack
+
 from pw_client.core import lifecycle
 from pw_client.core.auth import AuthService
+from pw_client.core.batch import BatchService
+from pw_client.core.config import Settings
 from pw_client.core.errors import AppNotStarted
+
+
 class App:
     def __init__(self, config: Settings | None = None) -> None:
         self.config = config or Settings()
@@ -10,12 +14,19 @@ class App:
         self._started = False
 
         self._auth: AuthService | None = None
+        self._batch: BatchService | None = None
 
     @property
     def auth(self) -> AuthService:
         if not self._started or self._auth is None:
             raise AppNotStarted("App not started")
         return self._auth
+
+    @property
+    def batch(self) -> BatchService:
+        if not self._started or self._batch is None:
+            raise AppNotStarted("App not started")
+        return self._batch
 
     async def start(self) -> "App":
         if self._started:
@@ -28,6 +39,7 @@ class App:
         self._http = res.http
         self._started = True
         self._auth = AuthService(res.http)
+        self._batch = BatchService(res.http)
         return self
 
     async def close(self) -> None:
