@@ -16,6 +16,9 @@ dependencies = [
     "pydantic-settings>=2.16.3",
 ]
 
+[tool.ty.environment]
+python = ".venv"
+
 [build-system]
 requires = ["uv_build>=0.11.21,<0.12.0"]
 build-backend = "uv_build"

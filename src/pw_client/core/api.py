@@ -4,6 +4,7 @@ from pw_client.core import lifecycle
 from pw_client.core.auth import AuthService
 from pw_client.core.batch import BatchService
 from pw_client.core.config import Settings
+from pw_client.core.dashboard.service import DashboardService
 from pw_client.core.errors import AppNotStarted
 
 
@@ -15,6 +16,7 @@ class App:
 
         self._auth: AuthService | None = None
         self._batch: BatchService | None = None
+        self._dashboard: DashboardService | None = None
 
     @property
     def auth(self) -> AuthService:
@@ -28,6 +30,12 @@ class App:
             raise AppNotStarted("App not started")
         return self._batch
 
+    @property
+    def dashboard(self) -> DashboardService:
+        if not self._started or self._dashboard is None:
+            raise AppNotStarted("App not started")
+        return self._dashboard
+
     async def start(self) -> "App":
         if self._started:
             return self
@@ -40,6 +48,7 @@ class App:
         self._started = True
         self._auth = AuthService(res.http)
         self._batch = BatchService(res.http)
+        self._dashboard = DashboardService(res.http)
         return self
 
     async def close(self) -> None:
