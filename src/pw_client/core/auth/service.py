@@ -1,0 +1,12 @@
+from pw_client.core.auth import endpoints, parsers
+from pw_client.core.auth.schema import Token
+from pw_client.core.clients.http import HTTPClient
+
+
+class AuthService:
+    def __init__(self, http: HTTPClient) -> None:
+        self._http = http
+
+    async def token(self, *, mobile_no: str, otp: str) -> Token:
+        response = await endpoints.token(self._http, mobile_no=mobile_no, otp=otp)
+        return parsers.parse_token(response)

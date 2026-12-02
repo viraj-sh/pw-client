@@ -3,6 +3,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix = "PW_", extra="ignore", env_file=".env", env_file_encoding="utf8", env_ignore_empty=True)
 
+    # External API
+    base_url: str = "https://api.penpencil.co"
+
     # HTTP Client
     http_connect_timeout: float = 10.0
     http_read_timeout: float = 120.0
