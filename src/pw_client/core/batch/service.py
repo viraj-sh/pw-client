@@ -1,5 +1,14 @@
+from typing import Literal
+
 from pw_client.core.batch import endpoints, parsers
-from pw_client.core.batch.schema import BatchDetail, Batches, SubDetail
+from pw_client.core.batch.schema import (
+    BatchDetail,
+    Batches,
+    Lecture,
+    Notes,
+    Quiz,
+    SubDetail,
+)
 from pw_client.core.clients.http import HTTPClient
 
 
@@ -24,3 +33,28 @@ class BatchService:
             self._http, token=token, batch_id=batch_id, sub_id=sub_id
         )
         return parsers.parse_sub_details(response)
+
+    async def chapter_details(
+        self,
+        *,
+        token: str,
+        batch_id: str,
+        sub_id: str,
+        chapter_id: str,
+        skip: int = 0,
+        limit: int = 20,
+        page: int = 1,
+        type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp"] = "all",
+    ) -> list[Notes | Lecture | Quiz]:
+        response = await endpoints.chapter_details(
+            self._http,
+            token=token,
+            batch_id=batch_id,
+            sub_id=sub_id,
+            chapter_id=chapter_id,
+            skip=skip,
+            limit=limit,
+            page=page,
+            type=type,
+        )
+        return parsers.parse_chapter_details(response, type=type)

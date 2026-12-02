@@ -1,9 +1,14 @@
+from typing import Literal
+
 import httpx
 
 from pw_client.core.batch.schema import (
     BatchDetail,
     Batches,
     Fee,
+    Lecture,
+    Notes,
+    Quiz,
     SubDetail,
     Subject,
     TeacherBrief,
@@ -112,6 +117,171 @@ def parse_sub_details(response: httpx.Response) -> list[SubDetail]:
             )
             for topic in data
         ]
+    else:
+        raise InvalidResponse(
+            f"sub_details: unexpected status {data.get('error').get('message')}"
+        )
+
+
+def parse_chapter_details(
+    response: httpx.Response,
+    *,
+    type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp"],
+) -> list[Notes | Lecture | Quiz]:
+    data = read_json(response)
+    if response.status_code == 200:
+        if type == "notes" or type == "dpp_pdf":
+            data_list = data.get("data", [])
+            return [
+                Notes(
+                    type=note.get("type"),
+                    id=note.get("data", {}).get("_id"),
+                    status=note.get("data", {}).get("status"),
+                    is_dpp_notes=note.get("data", {}).get("isDPPNotes"),
+                    topic=note["data"]["homeworkIds"][0].get("topic")
+                    if note.get("data", {}).get("homeworkIds")
+                    else None,
+                    note=note["data"]["homeworkIds"][0].get("note")
+                    if note.get("data", {}).get("homeworkIds")
+                    else None,
+                    url=f"{note['data']['homeworkIds'][0]['attachmentIds'][-1]['baseUrl']}{note['data']['homeworkIds'][0]['attachmentIds'][-1]['key']}",
+                    file_name=(
+                        note["data"]["homeworkIds"][0]["attachmentIds"][-1].get("name")
+                        if note.get("data", {}).get("homeworkIds")
+                        and note["data"]["homeworkIds"][0].get("attachmentIds")
+                        else None
+                    ),
+                    created_at=(
+                        note["data"]["homeworkIds"][0]["attachmentIds"][-1].get(
+                            "createdAt"
+                        )
+                        if note.get("data", {}).get("homeworkIds")
+                        and note["data"]["homeworkIds"][0].get("attachmentIds")
+                        else None
+                    ),
+                )
+                for note in data_list
+                if note.get("data", {}).get("homeworkIds")
+            ]
+        elif type == "lectures":
+            data_list = data.get("data", [])
+            return [
+                Lecture(
+                    type=item.get("type"),  # "LECTURE"
+                    id=item.get("data", {}).get("_id"),
+                    dpp_count=item.get("data", {}).get("dppCount"),
+                    date=item.get("data", {}).get("date"),
+                    topic=item.get("data", {}).get("topic"),
+                    slug=item.get("data", {}).get("slug"),
+                    status=item.get("data", {}).get("status"),
+                    video_id=item.get("data", {}).get("videoDetails", {}).get("_id"),
+                    video_name=item.get("data", {}).get("videoDetails", {}).get("name"),
+                    video_url=item.get("data", {})
+                    .get("videoDetails", {})
+                    .get("videoUrl"),
+                    duration=item.get("data", {})
+                    .get("videoDetails", {})
+                    .get("duration"),
+                    is_drm_protectured=item.get("data", {})
+                    .get("videoDetails", {})
+                    .get("drmProtected"),
+                    find_key=item.get("data", {})
+                    .get("videoDetails", {})
+                    .get("findKey"),
+                )
+                for item in data_list
+            ]
+        elif type == "all":
+            data_list = data.get("data", [])
+            results = []
+            for item in data_list:
+                item_type = item.get("type")
+                if item_type in ("NOTES", "DPP_PDF"):
+                    note = item
+                    results.append(
+                        Notes(
+                            type=note.get("type"),
+                            id=note.get("data", {}).get("_id"),
+                            status=note.get("data", {}).get("status"),
+                            is_dpp_notes=note.get("data", {}).get("isDPPNotes"),
+                            topic=note["data"]["homeworkIds"][0].get("topic")
+                            if note.get("data", {}).get("homeworkIds")
+                            else None,
+                            note=note["data"]["homeworkIds"][0].get("note")
+                            if note.get("data", {}).get("homeworkIds")
+                            else None,
+                            url=f"{note['data']['homeworkIds'][0]['attachmentIds'][-1]['baseUrl']}{note['data']['homeworkIds'][0]['attachmentIds'][-1]['key']}",
+                            file_name=(
+                                note["data"]["homeworkIds"][0]["attachmentIds"][-1].get(
+                                    "name"
+                                )
+                                if note.get("data", {}).get("homeworkIds")
+                                and note["data"]["homeworkIds"][0].get("attachmentIds")
+                                else None
+                            ),
+                            created_at=(
+                                note["data"]["homeworkIds"][0]["attachmentIds"][-1].get(
+                                    "createdAt"
+                                )
+                                if note.get("data", {}).get("homeworkIds")
+                                and note["data"]["homeworkIds"][0].get("attachmentIds")
+                                else None
+                            ),
+                        )
+                    )
+                elif item_type == "LECTURE":
+                    results.append(
+                        Lecture(
+                            type=item.get("type"),
+                            id=item.get("data", {}).get("_id"),
+                            dpp_count=item.get("data", {}).get("dppCount"),
+                            date=item.get("data", {}).get("date"),
+                            topic=item.get("data", {}).get("topic"),
+                            slug=item.get("data", {}).get("slug"),
+                            status=item.get("data", {}).get("status"),
+                            video_id=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("_id"),
+                            video_name=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("name"),
+                            video_url=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("videoUrl"),
+                            duration=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("duration"),
+                            is_drm_protectured=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("drmProtected"),
+                            find_key=item.get("data", {})
+                            .get("videoDetails", {})
+                            .get("findKey"),
+                        )
+                    )
+            return results
+        elif type == "dpp":
+            return [
+                Quiz(
+                    id=quiz.get("dppQuizDetails").get("test").get("_id"),
+                    type=quiz.get("type"),
+                    order=quiz.get("dppQuizDetails").get("test").get("displayOrder"),
+                    name=quiz.get("dppQuizDetails").get("test").get("name"),
+                    total_marks=quiz.get("dppQuizDetails")
+                    .get("test")
+                    .get("totalMarks"),
+                    total_questions=quiz.get("dppQuizDetails")
+                    .get("test")
+                    .get("totalQuestions"),
+                    max_duration=quiz.get("dppQuizDetails")
+                    .get("test")
+                    .get("totalQuestions"),
+                    date=quiz.get("dppQuizDetails").get("test").get("createdAt"),
+                    tag=quiz.get("dppQuizDetails").get("tag"),
+                    is_reattempted=quiz.get("dppQuizDetails").get("isReattempted"),
+                )
+                for quiz in data.get("data")
+            ]
     else:
         raise InvalidResponse(
             f"sub_details: unexpected status {data.get('error').get('message')}"
