@@ -1,6 +1,6 @@
 from pw_client.core.clients.http import HTTPClient
 from pw_client.core.quiz import endpoints, parsers
-from pw_client.core.quiz.schema import QuizDetail
+from pw_client.core.quiz.schema import QuizDetail, QuizResult
 
 
 class QuizService:
@@ -12,3 +12,9 @@ class QuizService:
             self._http, token=token, quiz_id=quiz_id
         )
         return parsers.parse_quiz_details(response)
+
+    async def quiz_result(self, token: str, test_mapping_id: str) -> QuizResult:
+        response = await endpoints.quiz_result(
+            self._http, token=token, test_mapping_id=test_mapping_id
+        )
+        return parsers.parse_quiz_result(response, test_mapping_id=test_mapping_id)
