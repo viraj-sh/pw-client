@@ -15,3 +15,7 @@ class Settings(BaseSettings):
     http_max_keepalive: int = 20
     http_keepalive_expiry: float = 120.0
     http_retries: int = 2
+
+    # API
+    api_host: str = "127.0.0.1"
+    api_port: int = 38419

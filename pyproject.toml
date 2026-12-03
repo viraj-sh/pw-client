@@ -16,6 +16,15 @@ dependencies = [
     "pydantic-settings>=2.16.3",
 ]
 
+[project.scripts]
+pwapi = "pw_client.interfaces.api.entry:run"
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.165.1",
+    "uvicorn>=0.55.0",
+]
+
 [tool.ty.environment]
 python = ".venv"
 
