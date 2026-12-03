@@ -1,6 +1,7 @@
 from contextlib import AsyncExitStack
 
 from pw_client.core import lifecycle
+from pw_client.core.announcement.service import AnnouncementService
 from pw_client.core.auth import AuthService
 from pw_client.core.batch import BatchService
 from pw_client.core.config import Settings
@@ -19,6 +20,7 @@ class App:
         self._batch: BatchService | None = None
         self._dashboard: DashboardService | None = None
         self._quiz: QuizService | None = None
+        self._announcement: AnnouncementService | None = None
 
     @property
     def auth(self) -> AuthService:
@@ -44,6 +46,12 @@ class App:
             raise AppNotStarted("App not started")
         return self._quiz
 
+    @property
+    def announcement(self) -> AnnouncementService:
+        if not self._started or self._announcement is None:
+            raise AppNotStarted("App not started")
+        return self._announcement
+
     async def start(self) -> "App":
         if self._started:
             return self
@@ -58,6 +66,7 @@ class App:
         self._batch = BatchService(res.http)
         self._dashboard = DashboardService(res.http)
         self._quiz = QuizService(res.http)
+        self._announcement = AnnouncementService(res.http)
         return self
 
     async def close(self) -> None:
