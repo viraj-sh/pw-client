@@ -126,7 +126,7 @@ def parse_sub_details(response: httpx.Response) -> list[SubDetail]:
 def parse_chapter_details(
     response: httpx.Response,
     *,
-    type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp"],
+    type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp", "dpp_videos"],
 ) -> list[Notes | Lecture | Quiz]:
     data = read_json(response)
     if response.status_code == 200:
@@ -163,7 +163,7 @@ def parse_chapter_details(
                 for note in data_list
                 if note.get("data", {}).get("homeworkIds")
             ]
-        elif type == "lectures":
+        elif type == "lectures" or type=="dpp_videos":
             data_list = data.get("data", [])
             return [
                 Lecture(

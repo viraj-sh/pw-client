@@ -50,7 +50,7 @@ async def chapter_details(
     skip: int = 0,
     limit: int = 20,
     page: int = 1,
-    type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp"] = "all",
+    type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp", "dpp_videos"] = "all",
 ) -> httpx.Response:
     if type == "dpp":
         url = DPP_LIST_PATH

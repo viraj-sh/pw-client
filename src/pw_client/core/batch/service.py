@@ -44,7 +44,7 @@ class BatchService:
         skip: int = 0,
         limit: int = 20,
         page: int = 1,
-        type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp"] = "all",
+        type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp", "dpp_videos"] = "all",
     ) -> list[Notes | Lecture | Quiz]:
         response = await endpoints.chapter_details(
             self._http,
