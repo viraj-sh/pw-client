@@ -2,6 +2,5 @@
 **__pycache__
 **.mypy_cache
 .venv
-**src/pw_client/core/quiz
 # Files
 test*
