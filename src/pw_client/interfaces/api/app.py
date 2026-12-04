@@ -1,10 +1,14 @@
-from pw_client.interfaces.api.errors import register_exception_handlers
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from pw_client import __version__
 from pw_client.core.api import App
 from pw_client.core.config import Settings
-from pw_client import __version__
-from fastapi.middleware.cors import CORSMiddleware
+from pw_client.interfaces.api.errors import register_exception_handlers
+from pw_client.interfaces.api.routes.system import router as system_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,18 +22,13 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(
-        title="pw-client",
-        version=__version__,
-        lifespan=lifespan
-    )
+    app = FastAPI(title="pw-client", version=__version__, lifespan=lifespan)
     app.add_middleware(
-        CORSMiddleware,
-        allow_origins = ["*"],
-        allow_methods=["*"],
-        allow_headers=["*"]
+        CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
     )
     register_exception_handlers(app)
+    app.include_router(system_router, prefix="/api", tags=["System"])
     return app
+
 
 app = create_app()
