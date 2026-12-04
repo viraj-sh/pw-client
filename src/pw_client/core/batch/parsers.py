@@ -129,41 +129,101 @@ def parse_chapter_details(
     type: Literal["all", "notes", "lectures", "dpp_pdf", "dpp", "dpp_videos"],
 ) -> list[Notes | Lecture | Quiz]:
     data = read_json(response)
+
     if response.status_code == 200:
-        if type == "notes" or type == "dpp_pdf":
+        if type == "notes":
             data_list = data.get("data", [])
-            return [
-                Notes(
-                    type=note.get("type"),
-                    id=note.get("data", {}).get("_id"),
-                    status=note.get("data", {}).get("status"),
-                    is_dpp_notes=note.get("data", {}).get("isDPPNotes"),
-                    topic=note["data"]["homeworkIds"][0].get("topic")
-                    if note.get("data", {}).get("homeworkIds")
-                    else None,
-                    note=note["data"]["homeworkIds"][0].get("note")
-                    if note.get("data", {}).get("homeworkIds")
-                    else None,
-                    url=f"{note['data']['homeworkIds'][0]['attachmentIds'][-1]['baseUrl']}{note['data']['homeworkIds'][0]['attachmentIds'][-1]['key']}",
-                    file_name=(
-                        note["data"]["homeworkIds"][0]["attachmentIds"][-1].get("name")
-                        if note.get("data", {}).get("homeworkIds")
-                        and note["data"]["homeworkIds"][0].get("attachmentIds")
-                        else None
-                    ),
-                    created_at=(
-                        note["data"]["homeworkIds"][0]["attachmentIds"][-1].get(
-                            "createdAt"
-                        )
-                        if note.get("data", {}).get("homeworkIds")
-                        and note["data"]["homeworkIds"][0].get("attachmentIds")
-                        else None
-                    ),
+            results = []
+
+            for item in data_list:
+                note_data = item.get("data", {})
+                homework_ids = note_data.get("homeworkIds", [])
+
+                if not homework_ids:
+                    continue
+
+                homework = homework_ids[0]
+                attachments = homework.get("attachmentIds", [])
+                attachment = attachments[-1] if attachments else None
+
+                url = None
+                if attachment:
+                    url = attachment.get("baseUrl", "") + attachment.get("key", "")
+
+                results.append(
+                    Notes(
+                        type=item.get("type"),
+                        id=note_data.get("_id"),
+                        status=note_data.get("status"),
+                        is_dpp_notes=note_data.get("isDPPNotes"),
+                        topic=homework.get("topic"),
+                        note=homework.get("note"),
+                        url=url,
+                        file_name=attachment.get("name") if attachment else None,
+                        created_at=(
+                            attachment.get("createdAt") if attachment else None
+                        ),
+                    )
                 )
-                for note in data_list
-                if note.get("data", {}).get("homeworkIds")
-            ]
-        elif type == "lectures" or type=="dpp_videos":
+
+            return results
+        if type == "dpp_pdf":
+            data_list = data.get("data", [])
+            results = []
+
+            for item in data_list:
+                note_data = item.get("data", {})
+                homework_ids = note_data.get("homeworkIds", [])
+                if not homework_ids:
+                    continue
+
+                homework = homework_ids[0]
+                attachments = homework.get("attachmentIds", []) or []
+
+                # Try every attachment until we find one with a real `key`.
+                # (First one is normally the DPP PDF, but be tolerant.)
+                chosen = None
+                for att in attachments:
+                    if att.get("key"):
+                        chosen = att
+                        break
+                if chosen is None and attachments:
+                    chosen = attachments[0]
+
+                url = None
+                file_name = None
+                created_at = None
+
+                if chosen:
+                    base_url = (chosen.get("baseUrl") or "").strip()
+                    key = (chosen.get("key") or "").strip()
+
+                    if base_url and key:
+                        url = base_url.rstrip("/") + "/" + key.lstrip("/")
+                    elif base_url:
+                        url = base_url
+                    elif key:
+                        url = key
+
+                    file_name = chosen.get("name")
+                    created_at = chosen.get("createdAt")
+
+                results.append(
+                    Notes(
+                        type=item.get("type"),
+                        id=note_data.get("_id"),
+                        status=note_data.get("status"),
+                        is_dpp_notes=note_data.get("isDPPNotes"),
+                        topic=homework.get("topic"),
+                        note=homework.get("note"),
+                        url=url,
+                        file_name=file_name,
+                        created_at=created_at,
+                    )
+                )
+
+            return results
+        elif type == "lectures" or type == "dpp_videos":
             data_list = data.get("data", [])
             return [
                 Lecture(

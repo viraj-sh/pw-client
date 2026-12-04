@@ -10,7 +10,7 @@ from pw_client.interfaces.api.deps import get_app, get_session_token
 router = APIRouter()
 
 
-@router.get("/batch", response_model=list[Batches])
+@router.get("/", response_model=list[Batches])
 async def batch(
     token: str = Security(get_session_token), app: App = Depends(get_app)
 ) -> list[Batches]:
@@ -18,7 +18,7 @@ async def batch(
     return await app.batch.batches(token=token)
 
 
-@router.get("/batch/{batch_id}", response_model=BatchDetail)
+@router.get("/{batch_id}", response_model=BatchDetail)
 async def batch_details(
     batch_id: str, token: str = Security(get_session_token), app: App = Depends(get_app)
 ):
@@ -26,7 +26,7 @@ async def batch_details(
     return await app.batch.batch_details(token=token, batch_id=batch_id)
 
 
-@router.get("/batch/{batch_id}/{sub_id}", response_model=list[SubDetail])
+@router.get("/{batch_id}/{sub_id}", response_model=list[SubDetail])
 async def sub_details(
     batch_id: str,
     sub_id: str,
@@ -38,7 +38,7 @@ async def sub_details(
 
 
 @router.get(
-    "/batch/{batch_id}/{sub_id}/{chapter_id}",
+    "/{batch_id}/{sub_id}/{chapter_id}",
     response_model=list[Notes | Lecture | Quiz],
 )
 async def chapter_details(

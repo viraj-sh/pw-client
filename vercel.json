@@ -3,7 +3,7 @@
         "api": {
             "root": "src",
             "framework": "fastapi",
-            "entrypoint": "uniclare_client.interfaces.api.app:app"
+            "entrypoint": "pw_client.interfaces.api.app:app"
         }
     },
     "rewrites": [
