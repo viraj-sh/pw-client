@@ -13,7 +13,7 @@ def parse_token(response: httpx.Response) -> Token:
     data = read_json(response)
     if response.status_code == 412:
         raise PreconditionFailed(
-            f"token: unexpected status {data.get('error').get('message') or {}}"
+            f"token: unexpected status {response.status_code} -> {data.get('error').get('message') or {}}"
         )
     elif response.status_code == 200 and data.get("success") is True:
         return Token(
@@ -27,7 +27,9 @@ def parse_token(response: httpx.Response) -> Token:
             ),
         )
     else:
-        raise InvalidResponse(f"token: unexpected status {response.status_code}")
+        raise InvalidResponse(
+            f"token: unexpected status {response.status_code} -> {data.get('error').get('message') or {}}"
+        )
 
 
 def parse_verify_token(response: httpx.Response) -> bool:
@@ -41,11 +43,11 @@ def parse_refresh_token(response: httpx.Response) -> RefreshToken:
     data = read_json(response)
     if response.status_code == 412:
         raise PreconditionFailed(
-            f"refresh_token: unexpected status {data.get('error').get('message') or {}}"
+            f"refresh_token: {response.status_code} -> {data.get('error').get('message') or {}}"
         )
     elif response.status_code == 401:
         raise InvalidCredentials(
-            f"refresh_token: {data.get('error').get('message') or {}}"
+            f"refresh_token: {response.status_code} -> {data.get('error').get('message') or {}}"
         )
     elif response.status_code == 200:
         return RefreshToken(
@@ -55,7 +57,7 @@ def parse_refresh_token(response: httpx.Response) -> RefreshToken:
         )
     else:
         raise InvalidResponse(
-            f"refresh_token: unexpected status {response.status_code}"
+            f"refresh_token: {response.status_code} {response.status_code}"
         )
 
 

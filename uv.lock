@@ -177,6 +177,9 @@ requires-dist = [
 ]
 provides-extras = ["api"]
 
+[package.metadata.requires-dev]
+dev = []
+
 [[package]]
 name = "pydantic"
 version = "2.14.4"
