@@ -158,9 +158,11 @@ def parse_quiz_result(response: httpx.Response, *, test_mapping_id: str) -> Quiz
                 )
                 sol_desc_list.append(sol_desc_model)
 
-            options = [
-                opt.get("_id") for opt in q_data.get("options", []) if opt.get("_id")
-            ]
+            options = {
+                opt.get("_id"): opt.get("texts", {}).get("en")
+                for opt in q_data.get("options", [])
+                if opt.get("_id")
+            }
 
             solutions = q_data.get("solutions", [])
 

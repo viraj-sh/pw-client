@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -105,7 +105,7 @@ class Question(BaseModel):
     neg_marks: Optional[str] = Field(None)
     image_name: Optional[str] = Field(None)
     image_url: Optional[str] = Field(None)
-    options: List[str] = Field(default_factory=list)
+    options: Dict[str, str] = Field(default_factory=dict)
     diff_level: Optional[str] = Field(None)
     topic_name: Optional[str] = Field(None)
     section_id: Optional[str] = Field(None)
