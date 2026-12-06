@@ -1,13 +1,31 @@
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Security
 
 from pw_client.core.api import App
 from pw_client.core.batch import BatchDetail, SubDetail
-from pw_client.core.batch.schema import Batches, Lecture, Notes, Quiz
+from pw_client.core.batch.schema import (
+    Batches,
+    DownloadedDocument,
+    Lecture,
+    Notes,
+    Quiz,
+)
 from pw_client.interfaces.api.deps import get_app, get_session_token
 
 router = APIRouter()
+
+
+@router.get("/download")
+async def download_document(
+    url: str,
+    file_name: str,
+    dest: Path = Path("./downloads"),
+    app: App = Depends(get_app),
+) -> DownloadedDocument:
+    """Download a chapter document (PDF) from its static URL and save it under the downloads directory."""
+    return await app.batch.download_document(url=url, dest=dest / file_name)
 
 
 @router.get("/", response_model=list[Batches])
