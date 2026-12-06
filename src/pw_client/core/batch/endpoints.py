@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 
 import httpx
@@ -74,3 +75,7 @@ async def chapter_details(
     return await http.request(
         "GET", url=url, params=params, headers=build_headers(token=token)
     )
+
+
+async def download_document(http: HTTPClient, *, url: str, dest: Path) -> None:
+    await http.download_to_file(url, dest)

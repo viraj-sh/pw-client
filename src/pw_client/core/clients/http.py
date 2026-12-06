@@ -1,6 +1,7 @@
 import asyncio
 import http.cookiejar
 import random
+from pathlib import Path
 from typing import Any, TypeVar
 
 import httpx
@@ -122,6 +123,23 @@ class HTTPClient:
                     return response
                 delay = _backoff(attempt, response)
             await asyncio.sleep(delay)
+
+    async def download_to_file(self, url: str, dest: Path) -> None:
+        client = self._client
+        if client is None:
+            raise AppNotStarted("HttpClient not started")
+        try:
+            async with client.stream("GET", url) as response:
+                if response.status_code >= 400:
+                    raise InvalidResponse(f"Download failed -> {response.status_code}")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open("wb") as f:
+                    async for chunk in response.aiter_bytes():
+                        f.write(chunk)
+        except httpx.TimeoutException as exc:
+            raise ExternalTimeout("PW download timed out") from exc
+        except httpx.TransportError as exc:
+            raise ExternalUnavailable("Could not reach PW") from exc
 
 
 def read_json(response: httpx.Response) -> Any:

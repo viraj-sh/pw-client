@@ -4,3 +4,5 @@
 .venv
 # Files
 test*
+web
+downloads

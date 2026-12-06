@@ -113,3 +113,12 @@ class Quiz(BaseModel):
     date: Optional[str] = Field(None)
     tag: Optional[str] = Field(None)
     is_reattempted: Optional[bool] = Field(None)
+
+
+class DownloadedDocument(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    url: str
+    file_name: str
+    path: str
+    size_bytes: int
+    content_type: Optional[str] = Field(None)

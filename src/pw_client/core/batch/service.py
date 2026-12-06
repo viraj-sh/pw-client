@@ -1,9 +1,11 @@
+from pathlib import Path
 from typing import Literal
 
 from pw_client.core.batch import endpoints, parsers
 from pw_client.core.batch.schema import (
     BatchDetail,
     Batches,
+    DownloadedDocument,
     Lecture,
     Notes,
     Quiz,
@@ -60,3 +62,14 @@ class BatchService:
             type=type,
         )
         return parsers.parse_chapter_details(response, type=type)
+
+    async def download_document(self, *, url: str, dest: Path) -> DownloadedDocument:
+        await endpoints.download_document(self._http, url=url, dest=dest)
+        resolved = dest.resolve()
+        return DownloadedDocument(
+            url=url,
+            file_name=dest.name,
+            path=str(resolved),
+            size_bytes=resolved.stat().st_size,
+            content_type=None,
+        )
